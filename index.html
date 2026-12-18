@@ -65,7 +65,7 @@
 
   <!-- Top Header -->
   <header class="header-gradient text-white border-b-4 border-slate-950 sticky top-0 z-30 shadow-lg">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
       <!-- Brand Logo (512.PNG) + Name -->
       <div class="flex items-center gap-3.5">
@@ -122,9 +122,9 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
+  <main class="max-w-[1520px] mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
 
-    <!-- 3-Day Delay Alert Banner (Auto-shown when any customer is overdue) -->
+    <!-- 3-Day Delay Alert Banner -->
     <div id="overdue-banner" class="hidden bg-rose-600 text-white rounded-2xl border-4 border-slate-950 neo-shadow p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-300 text-slate-950 border-2 border-slate-950 flex items-center justify-center font-black text-xl shrink-0 animate-pulse">
@@ -201,7 +201,7 @@
 
     <!-- Helper Tip -->
     <div class="bg-amber-200 border-2 border-slate-950 rounded-xl px-4 py-2 text-xs font-black text-slate-950 neo-shadow-sm flex items-center justify-between flex-wrap gap-2">
-      <span>TIP: Click directly on Customer Name, Billing Name, Consumer No., Sales Member, Payment Amount, or Back Office Note/Stage to edit inline — auto-saves instantly!</span>
+      <span>ALL COLUMNS EDITABLE: Click any field directly in the table (Customer, Billing, Mobile, Address, Consumer No., BU, Sales Member, Payment, Type, kW, Brand, Stage, or Back Office Note) — auto-saves instantly!</span>
       <span class="text-rose-800">Alert Rule: Payment Received &amp; Work Not Started &gt; 3 Days</span>
     </div>
 
@@ -211,12 +211,12 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-blue-950 text-amber-300 text-[11px] uppercase tracking-wider border-b-2 border-slate-950">
-              <th class="px-3 py-3.5 font-black">Customer / Billing Name</th>
-              <th class="px-3 py-3.5 font-black">Consumer No.</th>
-              <th class="px-3 py-3.5 font-black">Sales Member (Editable)</th>
+              <th class="px-3 py-3.5 font-black">Customer / Contact / Address</th>
+              <th class="px-3 py-3.5 font-black">Consumer No. / BU</th>
+              <th class="px-3 py-3.5 font-black">Sales Member</th>
               <th class="px-3 py-3.5 font-black">Payment Received</th>
-              <th class="px-3 py-3.5 font-black">Type / System</th>
-              <th class="px-3 py-3.5 font-black">Back Office / Alert (Editable)</th>
+              <th class="px-3 py-3.5 font-black">Type / kW / Brand</th>
+              <th class="px-3 py-3.5 font-black">Current Stage / Back Office Note</th>
               <th class="px-3 py-3.5 font-black">Progress</th>
               <th class="px-3 py-3.5 font-black text-right">Actions</th>
             </tr>
@@ -554,7 +554,7 @@
       return DOCS_DEF.filter(d => c.docs[d.key] === 'Verified' || c.docs[d.key] === 'Uploaded').length;
     }
 
-    // 3-Day Delay Alert Logic: Payment Received/Partial + Payment Date > 3 days ago + Stage 1 (index 0) not done
+    // 3-Day Delay Alert Logic
     function getDelayAlertInfo(c) {
       const hasPaid = c.paymentStatus === 'Received' || c.paymentStatus === 'Partial';
       const workNotStarted = !c.stages[0].done;
@@ -586,7 +586,7 @@
     function inlineUpdate(id, field, value) {
       const c = customers.find(x => x.id === id);
       if (!c) return;
-      if (field === 'paymentAmount') {
+      if (field === 'paymentAmount' || field === 'solarKw') {
         c[field] = Number(value || 0);
       } else {
         c[field] = String(value).trim();
@@ -689,32 +689,31 @@
           const currIdx = getCurrentStageIndex(c);
           const alertInfo = getDelayAlertInfo(c);
 
-          const typeBadge = c.projectType === 'DCR'
-            ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-300 text-emerald-950 font-black text-[10px] border border-slate-950">DCR</span>`
-            : `<span class="inline-block px-2 py-0.5 rounded-md bg-fuchsia-300 text-fuchsia-950 font-black text-[10px] border border-slate-950">Non-DCR</span>`;
-
           const alertBadge = alertInfo.isOverdue
-            ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white font-black text-[10px] border border-slate-950 animate-pulse">⚠️ DELAY: ${alertInfo.days}d since pay</div>`
+            ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white font-black text-[10px] border border-slate-950 animate-pulse">⚠️ DELAY: ${alertInfo.days}d</div>`
             : '';
 
           const tr = document.createElement('tr');
           tr.className = alertInfo.isOverdue ? 'bg-rose-50 hover:bg-rose-100/80 transition-colors' : 'hover:bg-sky-50/70 transition-colors';
           tr.innerHTML = `
-            <td class="px-3 py-3 min-w-[180px]">
-              <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" title="Click to edit Customer Name" class="inline-edit font-black text-slate-950 text-sm" />
+            <td class="px-3 py-3 min-w-[205px]">
+              <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" placeholder="Customer Name" class="inline-edit font-black text-slate-950 text-sm" />
               <div class="flex items-center gap-1 mt-0.5">
-                <span class="text-[10px] font-black text-slate-500 uppercase pl-1">Bill:</span>
-                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" title="Click to edit Billing Name" class="inline-edit text-xs font-bold text-slate-600" />
+                <span class="text-[10px] font-black text-slate-500 uppercase pl-1 shrink-0">Bill:</span>
+                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" placeholder="Billing Name" class="inline-edit text-xs font-bold text-slate-600" />
               </div>
-              <div class="text-[10px] font-bold text-slate-500 pl-1.5 mt-0.5">${escapeAttr(c.mobile)} &bull; ${escapeAttr(c.address)}</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <input type="tel" value="${escapeAttr(c.mobile)}" onchange="inlineUpdate('${c.id}','mobile',this.value)" placeholder="Mobile" class="inline-edit text-[11px] font-bold text-blue-900 w-28" />
+                <input type="text" value="${escapeAttr(c.address)}" onchange="inlineUpdate('${c.id}','address',this.value)" placeholder="Address" class="inline-edit text-[11px] font-semibold text-slate-600" />
+              </div>
             </td>
             <td class="px-3 py-3 min-w-[140px]">
-              <input type="text" value="${escapeAttr(c.consumerNo)}" onchange="inlineUpdate('${c.id}','consumerNo',this.value)" title="Click to edit Consumer Number" class="inline-edit font-mono text-xs font-black text-blue-950" />
-              <div class="text-[10px] font-bold text-slate-500 pl-1.5">${escapeAttr(c.buCode || '-')}</div>
+              <input type="text" value="${escapeAttr(c.consumerNo)}" onchange="inlineUpdate('${c.id}','consumerNo',this.value)" placeholder="Consumer No." class="inline-edit font-mono text-xs font-black text-blue-950" />
+              <input type="text" value="${escapeAttr(c.buCode)}" onchange="inlineUpdate('${c.id}','buCode',this.value)" placeholder="BU Code" class="inline-edit text-[11px] font-bold text-slate-500 mt-0.5" />
             </td>
-            <td class="px-3 py-3 min-w-[145px]">
+            <td class="px-3 py-3 min-w-[135px]">
               <div class="bg-amber-50 border border-slate-300 rounded-lg px-1 py-0.5">
-                <input type="text" placeholder="Sales Name..." value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" title="Click to edit Sales Team Member" class="inline-edit text-xs font-black text-blue-950" />
+                <input type="text" placeholder="Sales Name..." value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-black text-blue-950" />
               </div>
             </td>
             <td class="px-3 py-3 min-w-[155px]">
@@ -729,14 +728,22 @@
               </div>
               <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="w-full px-1.5 py-0.5 rounded border border-slate-300 text-[10px] font-bold bg-white" />
             </td>
-            <td class="px-3 py-3 whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                ${typeBadge}
-                <span class="font-black text-orange-600 text-xs">${c.solarKw} kW</span>
+            <td class="px-3 py-3 min-w-[140px]">
+              <div class="flex items-center gap-1 mb-1">
+                <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-1.5 py-0.5 rounded-md border border-slate-950 text-[10px] font-black cursor-pointer ${c.projectType === 'DCR' ? 'bg-emerald-300 text-emerald-950' : 'bg-fuchsia-300 text-fuchsia-950'}">
+                  <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
+                  <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
+                </select>
+                <input type="number" step="0.1" value="${c.solarKw || 0}" onchange="inlineUpdate('${c.id}','solarKw',this.value)" class="inline-edit text-xs font-black text-orange-600 w-14" />
+                <span class="text-[10px] font-black text-slate-600">kW</span>
               </div>
-              <div class="text-[11px] font-bold text-slate-600 mt-0.5">${escapeAttr(c.brand)}</div>
+              <select onchange="inlineUpdate('${c.id}','brand',this.value)" class="w-full px-1.5 py-0.5 rounded border border-slate-300 text-[11px] font-bold bg-white cursor-pointer">
+                <option value="Waaree" ${c.brand === 'Waaree' ? 'selected' : ''}>Waaree</option>
+                <option value="Adani" ${c.brand === 'Adani' ? 'selected' : ''}>Adani</option>
+                <option value="Regular" ${c.brand === 'Regular' ? 'selected' : ''}>Regular</option>
+              </select>
             </td>
-            <td class="px-3 py-3 min-w-[195px]">
+            <td class="px-3 py-3 min-w-[205px]">
               <div class="flex items-center gap-1 flex-wrap">
                 <select onchange="quickSetStage('${c.id}', this.value)" title="Change Current Stage" class="px-1.5 py-0.5 rounded-md border border-slate-950 text-[10px] font-black cursor-pointer ${done === 8 ? 'bg-emerald-300 text-emerald-950' : 'bg-amber-300 text-slate-950'}">
                   ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
@@ -753,7 +760,7 @@
                 class="inline-edit text-[11px] font-semibold text-slate-700 mt-1 bg-sky-50/70 border border-slate-300"
               />
             </td>
-            <td class="px-3 py-3 w-24">
+            <td class="px-3 py-3 w-24 cursor-pointer" onclick="openDetailModal('${c.id}')" title="Click to open 8-stage pipeline">
               <div class="flex items-center justify-between text-[11px] font-black mb-1">
                 <span>${done}/8</span>
                 <span>${pct}%</span>
@@ -800,10 +807,13 @@
             ${alertInfo.isOverdue ? `<div class="bg-rose-600 text-white text-[11px] font-black px-3 py-1.5 rounded-lg border border-slate-950 animate-pulse">⚠️ DELAY ALERT: Payment received ${alertInfo.days} days ago — Work not started!</div>` : ''}
             <div class="flex items-start justify-between gap-2">
               <div class="flex-1">
-                <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" class="inline-edit font-black text-base text-slate-950" />
-                <p class="text-xs font-bold text-slate-500 pl-1">Bill: ${escapeAttr(c.billingName)}</p>
+                <input type="text" value="${escapeAttr(c.name)}" onchange="inlineUpdate('${c.id}','name',this.value)" placeholder="Customer Name" class="inline-edit font-black text-base text-slate-950" />
+                <input type="text" value="${escapeAttr(c.billingName)}" onchange="inlineUpdate('${c.id}','billingName',this.value)" placeholder="Billing Name" class="inline-edit text-xs font-bold text-slate-500" />
               </div>
-              <span class="px-2 py-1 rounded-lg ${c.projectType === 'DCR' ? 'bg-emerald-400 text-slate-950' : 'bg-fuchsia-400 text-slate-950'} font-black text-[11px] border border-slate-950 shrink-0">${c.projectType}</span>
+              <select onchange="inlineUpdate('${c.id}','projectType',this.value)" class="px-2 py-1 rounded-lg ${c.projectType === 'DCR' ? 'bg-emerald-400 text-slate-950' : 'bg-fuchsia-400 text-slate-950'} font-black text-[11px] border border-slate-950 shrink-0">
+                <option value="DCR" ${c.projectType === 'DCR' ? 'selected' : ''}>DCR</option>
+                <option value="Non-DCR" ${c.projectType === 'Non-DCR' ? 'selected' : ''}>Non-DCR</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="bg-sky-100 border border-slate-950 rounded-lg px-2 py-1">
@@ -814,6 +824,14 @@
                 <span class="text-[10px] font-black text-slate-600 block">Sales Member</span>
                 <input type="text" value="${escapeAttr(c.salesMember)}" onchange="inlineUpdate('${c.id}','salesMember',this.value)" class="inline-edit text-xs font-black text-blue-950" />
               </div>
+              <div class="bg-slate-100 border border-slate-950 rounded-lg px-2 py-1">
+                <span class="text-[10px] font-black text-slate-600 block">Mobile</span>
+                <input type="tel" value="${escapeAttr(c.mobile)}" onchange="inlineUpdate('${c.id}','mobile',this.value)" class="inline-edit text-xs font-bold text-slate-900" />
+              </div>
+              <div class="bg-slate-100 border border-slate-950 rounded-lg px-2 py-1">
+                <span class="text-[10px] font-black text-slate-600 block">Address</span>
+                <input type="text" value="${escapeAttr(c.address)}" onchange="inlineUpdate('${c.id}','address',this.value)" class="inline-edit text-xs font-bold text-slate-900" />
+              </div>
             </div>
             <div class="bg-emerald-50 border border-slate-950 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 flex-wrap">
               <select onchange="inlineUpdate('${c.id}','paymentStatus',this.value)" class="px-2 py-1 rounded border border-slate-950 text-xs font-black bg-white">
@@ -821,12 +839,15 @@
                 <option value="Partial" ${c.paymentStatus === 'Partial' ? 'selected' : ''}>Partial</option>
                 <option value="Received" ${c.paymentStatus === 'Received' ? 'selected' : ''}>Received</option>
               </select>
-              <span class="text-xs font-black text-emerald-950">₹${Number(c.paymentAmount || 0).toLocaleString('en-IN')}</span>
+              <div class="flex items-center gap-0.5">
+                <span class="text-xs font-black text-emerald-950">₹</span>
+                <input type="number" value="${c.paymentAmount || 0}" onchange="inlineUpdate('${c.id}','paymentAmount',this.value)" class="inline-edit text-xs font-black text-emerald-950 w-20" />
+              </div>
               <input type="date" value="${c.paymentDate || ''}" onchange="inlineUpdate('${c.id}','paymentDate',this.value)" class="px-1.5 py-0.5 rounded border border-slate-400 text-[11px] font-bold bg-white" />
             </div>
             <div class="bg-sky-50 border border-slate-950 rounded-lg px-2 py-1.5 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-black text-blue-950 uppercase">Back Office / Stage (Editable)</span>
+                <span class="text-[10px] font-black text-blue-950 uppercase">Stage / Back Office (Editable)</span>
                 <select onchange="quickSetStage('${c.id}', this.value)" class="px-1.5 py-0.5 rounded border border-slate-950 text-[10px] font-black bg-amber-300">
                   ${STAGES_DEF.map((s, idx) => `<option value="${idx}" ${done < 8 && currIdx === idx ? 'selected' : ''}>${s.label}</option>`).join('')}
                   <option value="done" ${done === 8 ? 'selected' : ''}>Completed (8/8)</option>
@@ -1049,5 +1070,157 @@
       activeDetailId = null;
     }
 
+    function updateStage(custId, stageIdx, field, value) {
+      const c = customers.find(x => x.id === custId);
+      if (!c) return;
+      c.stages[stageIdx][field] = value;
+      if (field === 'done' && value && !c.stages[stageIdx].date) {
+        c.stages[stageIdx].date = new Date().toISOString().split('T')[0];
+      }
+      saveData();
+      renderAll();
+      if (field === 'done') openDetailModal(custId);
+    }
 
-    
+    function updateDoc(custId, docKey, value) {
+      const c = customers.find(x => x.id === custId);
+      if (!c) return;
+      c.docs[docKey] = value;
+      saveData();
+      renderAll();
+      openDetailModal(custId);
+      showToast('Document status updated.');
+    }
+
+    function openWhatsAppQuick(id) {
+      const c = customers.find(x => x.id === id);
+      if (c) sendWhatsApp(c, 'en');
+    }
+
+    function sendWhatsApp(c, lang) {
+      const done = getCompletedStageCount(c);
+      const currIdx = getCurrentStageIndex(c);
+      const stageText = done === 8 ? 'Completed (Subsidy DBT Credited)' : STAGES_DEF[currIdx].label;
+      let phone = c.mobile.replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+
+      const msg = lang === 'mr'
+        ? `नमस्कार ${c.name} जी, DIP URJA POWER SOLUTIONS तर्फे आपल्या ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) अर्जाचे अपडेट: सद्यस्थिती - ${stageText} (${done}/8 टप्पे पूर्ण). ग्राहक क्र.: ${c.consumerNo}.`
+        : `Hello ${c.name}, update from DIP URJA POWER SOLUTIONS regarding your ${c.projectType} Solar (${c.solarKw} kW ${c.brand}) application (Consumer No: ${c.consumerNo}). Current Stage: ${stageText} (${done}/8 completed).`;
+
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Excel (.xlsx) Export
+    document.getElementById('btn-export-excel').addEventListener('click', () => {
+      if (customers.length === 0) {
+        showToast('No records to export.', 'error');
+        return;
+      }
+
+      const dataRows = customers.map((c) => {
+        const doneCount = getCompletedStageCount(c);
+        const currIdx = getCurrentStageIndex(c);
+        const currentStageLabel = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
+        const alertInfo = getDelayAlertInfo(c);
+        const row = {
+          'Customer Name': c.name,
+          'Billing Name': c.billingName,
+          'Consumer Number': c.consumerNo,
+          'Sales Team Member': c.salesMember,
+          'Contact Number': c.mobile,
+          'Address': c.address,
+          'Project Type': c.projectType,
+          'Solar Capacity (kW)': c.solarKw,
+          'Panel Brand': c.brand,
+          'Payment Status': c.paymentStatus,
+          'Payment Received (INR)': c.paymentAmount || 0,
+          'Payment Date': c.paymentDate || '',
+          '3-Day Delay Alert': alertInfo.isOverdue ? `OVERDUE (${alertInfo.days} days)` : 'OK',
+          'BU Code': c.buCode,
+          'Back Office Procedure Note': c.backOfficeNote,
+          'Stages Completed': `${doneCount}/8`,
+          'Current Stage': currentStageLabel,
+          'Docs Uploaded/Verified': `${getDocStats(c)}/6`,
+        };
+        STAGES_DEF.forEach((s, i) => {
+          const st = c.stages[i];
+          row[s.label] = st.done ? `Done (${st.date || 'N/A'})` : 'Pending';
+        });
+        return row;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(dataRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Liaisoning Tracker');
+      const fileName = `DUPS_Liaisoning_Sales_Tracker_${new Date().toISOString().split('T')[0]}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+      showToast('Excel (.xlsx) sheet exported!');
+    });
+
+    // PDF Report Export
+    document.getElementById('btn-export-pdf').addEventListener('click', () => {
+      if (customers.length === 0) {
+        showToast('No records to export.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      doc.setFillColor(29, 78, 216);
+      doc.rect(0, 0, 297, 22, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DIP URJA POWER SOLUTIONS — PM Surya Ghar Liaisoning & Sales Report', 14, 10.5);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Nashik  |  Generated: ${new Date().toLocaleDateString('en-IN')}  |  Total Records: ${customers.length}`, 14, 17);
+
+      const tableHead = [['#', 'Customer', 'Consumer No.', 'Sales Member', 'Payment', 'Date', 'Type/kW', 'Alert', 'Stage']];
+      const tableBody = customers.map((c, idx) => {
+        const doneCount = getCompletedStageCount(c);
+        const currIdx = getCurrentStageIndex(c);
+        const stageText = doneCount === 8 ? 'Completed' : STAGES_DEF[currIdx].label;
+        const alertInfo = getDelayAlertInfo(c);
+        return [
+          idx + 1,
+          c.name,
+          c.consumerNo,
+          c.salesMember || '-',
+          `${c.paymentStatus} (Rs.${Number(c.paymentAmount || 0).toLocaleString('en-IN')})`,
+          c.paymentDate || '-',
+          `${c.projectType} / ${c.solarKw}kW`,
+          alertInfo.isOverdue ? `DELAY ${alertInfo.days}d` : 'OK',
+          stageText,
+        ];
+      });
+
+      doc.autoTable({
+        startY: 27,
+        head: tableHead,
+        body: tableBody,
+        theme: 'grid',
+        styles: { fontSize: 7.5, cellPadding: 2, textColor: [15, 23, 42] },
+        headStyles: { fillColor: [234, 88, 12], textColor: [255, 255, 255], fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 249, 255] },
+      });
+
+      const fileName = `DUPS_Liaisoning_Sales_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(fileName);
+      showToast('PDF report downloaded!');
+    });
+
+    // Event listeners
+    document.getElementById('search-input').addEventListener('input', renderAll);
+    document.getElementById('filter-project-type').addEventListener('change', renderAll);
+    document.getElementById('filter-payment').addEventListener('change', renderAll);
+    document.getElementById('filter-stage').addEventListener('change', renderAll);
+
+    // Init
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
